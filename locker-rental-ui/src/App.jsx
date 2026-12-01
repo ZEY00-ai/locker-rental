@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { MotionConfig } from "motion/react";
 import Background from "./components/Background";
 import { AuthProvider } from "./auth/AuthContext";
@@ -35,27 +35,38 @@ const dashboard = (role, base, menu) => (
   </Route>
 );
 
+function AppRoutes() {
+  const { pathname } = useLocation();
+  const isLokaBoxPage = pathname === "/" || pathname === "/login" || pathname === "/register";
+
+  return (
+    <>
+      {!isLokaBoxPage && <Background />}
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route element={<GuestOnly />}>
+          <Route path="login" element={<Login />} />
+          <Route path="register" element={<Register />} />
+        </Route>
+        <Route element={<PublicLayout />}>
+          <Route path="lokasi" element={<Locations />} />
+          <Route path="loker" element={<Lockers />} />
+          <Route path="loker/:id" element={<LockerDetail />} />
+          <Route path="*" element={<Placeholder title="Halaman tidak ditemukan" notFound />} />
+        </Route>
+        {dashboard("user", "/dashboard", USER_MENU)}
+        {dashboard("admin", "/admin", ADMIN_MENU)}
+      </Routes>
+    </>
+  );
+}
+
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <AuthProvider>
-          <Background />
-          <Routes>
-            <Route element={<PublicLayout />}>
-              <Route index element={<Home />} />
-              <Route path="lokasi" element={<Locations />} />
-              <Route path="loker" element={<Lockers />} />
-              <Route path="loker/:id" element={<LockerDetail />} />
-              <Route element={<GuestOnly />}>
-                <Route path="login" element={<Login />} />
-                <Route path="register" element={<Register />} />
-              </Route>
-              <Route path="*" element={<Placeholder title="Halaman tidak ditemukan" notFound />} />
-            </Route>
-            {dashboard("user", "/dashboard", USER_MENU)}
-            {dashboard("admin", "/admin", ADMIN_MENU)}
-          </Routes>
+          <AppRoutes />
         </AuthProvider>
       </BrowserRouter>
     </MotionConfig>
