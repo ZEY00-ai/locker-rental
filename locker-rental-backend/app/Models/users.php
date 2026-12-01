@@ -6,13 +6,14 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class users extends Model
 {
     use HasFactory;
     use Notifiable;
     use SoftDeletes;
-    use apiToken;
+    use HasApiTokens;
 
     protected $table = 'users';
 
